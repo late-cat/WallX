@@ -80,12 +80,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         x.arguments = ["-dr", "com.apple.quarantine", dest.path]
         x.standardOutput = FileHandle.nullDevice; x.standardError = FileHandle.nullDevice
         try? x.run(); x.waitUntilExit()
+        // "Move" means one copy: the download this was opened from is deleted, so the Mac does not list WallX twice.
+        if let original = originalBundleURL(), original.path != dest.path, original.pathExtension == "app",
+           !original.path.hasPrefix("/Applications/"), Bundle(url: original)?.bundleIdentifier == Bundle.main.bundleIdentifier {
+            if (try? fm.removeItem(at: original)) == nil { try? fm.trashItem(at: original, resultingItemURL: nil) }
+        }
         // Opened a moment after this copy has gone, so the two are never running together.
         let open = Process()
         open.executableURL = URL(fileURLWithPath: "/bin/sh")
         open.arguments = ["-c", "sleep 1; /usr/bin/open \"$0\" --args --show", dest.path]
         try? open.run()
         exit(0)
+    }
+
+    /// Where this app really is on disk. A downloaded app runs from a hidden read-only copy, and macOS only tells the
+    /// true place through this call.
+    private func originalBundleURL() -> URL? {
+        typealias Fn = @convention(c) (CFURL, UnsafeMutablePointer<Unmanaged<CFError>?>?) -> Unmanaged<CFURL>?
+        guard let security = dlopen("/System/Library/Frameworks/Security.framework/Security", RTLD_LAZY),
+              let symbol = dlsym(security, "SecTranslocateCreateOriginalPathForURL") else { return Bundle.main.bundleURL }
+        let original = unsafeBitCast(symbol, to: Fn.self)(Bundle.main.bundleURL as CFURL, nil)?.takeRetainedValue() as URL?
+        return original ?? Bundle.main.bundleURL
     }
 
     /// With its window open WallX is an ordinary app: a WallX menu with Quit (Command-Q), and Close and Minimise.
