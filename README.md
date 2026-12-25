@@ -73,8 +73,11 @@ Off puts Apple's wallpaper back and leaves your Mac as it was.
 **Install it**
 
 1. [Download `WallX.zip`](https://github.com/late-cat/WallX/releases/latest/download/WallX.zip), unzip it, and move **WallX** to your Applications folder.
-2. Open it. macOS refuses the first time, because WallX is not signed with a paid Apple developer certificate.
-3. Go to **System Settings → Privacy & Security**, scroll to the message about WallX, and click **Open Anyway**.
+2. Open it. The first time, macOS shows **“WallX” Not Opened**: *“Apple could not verify “WallX” is free of malware that may harm your Mac or compromise your privacy.”* Click **Done**, not Move to Bin.
+3. Open **System Settings → Privacy & Security** and scroll down to **Security**. Next to *“WallX” was blocked to protect your Mac*, click **Open Anyway**, then **Open Anyway** again, and confirm with Touch ID or your password.
+
+> [!IMPORTANT]
+> That warning appears because WallX is not signed with a paid Apple developer certificate, not because something is wrong with it. You only do this once. The code is all in this repository, and you can [build it yourself](#build-it-yourself) to avoid the warning.
 
 **Set your wallpaper**
 
@@ -90,6 +93,7 @@ Lock your Mac with <kbd>Control</kbd> <kbd>Command</kbd> <kbd>Q</kbd> to see it.
 > [!TIP]
 > Never downloaded one of Apple's video wallpapers? In Wallpaper settings, click any of them once so macOS downloads it. WallX needs one to take the place of.
 
+<a name="build-it-yourself"></a>
 <details>
 <summary><b>Prefer to build it yourself?</b> (no warning from macOS)</summary>
 
@@ -249,7 +253,7 @@ WallX asks for no special permissions: no Accessibility, no Screen Recording, no
 
 | When | What macOS shows | What to do |
 | --- | --- | --- |
-| First launch | A refusal to open an app from an unidentified developer | **System Settings → Privacy & Security → Open Anyway** |
+| First launch | **“WallX” Not Opened**: Apple could not verify it is free of malware | Click **Done**, then **System Settings → Privacy & Security → Open Anyway** |
 | You turn on **Open WallX at login** | A notice that WallX was added as a login item | Nothing; you can undo it in the same setting |
 | You pick a file from Desktop, Documents or Downloads | Possibly a request to let WallX access that folder | **Allow**. WallX copies the video or picture into its own folder and does not need the original again |
 
