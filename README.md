@@ -85,6 +85,9 @@ Off puts Apple's wallpaper back and leaves your Mac as it was.
 Lock your Mac with <kbd>Control</kbd> <kbd>Command</kbd> <kbd>Q</kbd> to see it.
 
 > [!TIP]
+> **Need a video to try?** Here is the [F1 demo clip](https://drive.google.com/file/d/1lkoq1xW8YVgNMS5TR-jv6lyhDvwgKVWR/view?usp=drive_link) used in the pictures on this page (4K, 26 seconds). It is a WebM file, so install ffmpeg first (`brew install ffmpeg`) and WallX converts it itself.
+
+> [!TIP]
 > Never downloaded one of Apple's video wallpapers? In Wallpaper settings, click any of them once so macOS downloads it. WallX needs one to take the place of.
 
 <details>

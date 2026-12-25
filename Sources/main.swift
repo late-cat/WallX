@@ -1,6 +1,7 @@
 // WallX: any video as a live wallpaper on the Mac's lock screen and desktop.
 import AppKit
 import Combine
+import ServiceManagement
 import SwiftUI
 
 @MainActor
@@ -25,8 +26,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         term.setEventHandler { AppModel.shared.stop(); exit(0) }
         term.resume()
         termSource = term
-        // `--import <path>` chooses a video from the command line; with no video yet, the window opens.
         let args = CommandLine.arguments
+        // `--uninstall` puts the Mac back as it was (Apple's video restored, login item removed) and quits,
+        // ready for the app and its folder to be deleted.
+        if args.contains("--uninstall") {
+            AppModel.shared.enabled = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
+                try? SMAppService.mainApp.unregister()
+                AppModel.shared.stop()
+                exit(0)
+            }
+            return
+        }
+        // `--import <path>` chooses a video from the command line; with no video yet, the window opens.
         if let i = args.firstIndex(of: "--import"), i + 1 < args.count { AppModel.shared.importVideo(URL(fileURLWithPath: args[i + 1])) }
         if AppModel.shared.sourceURL == nil || args.contains("--show") { showWindow() }
     }
