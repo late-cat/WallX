@@ -417,12 +417,26 @@ final class AppModel: ObservableObject {
     }
 
     /// Desktop mode: the lock screen follows the macOS wallpaper, which the official API can set to a picture.
-    func setLockPicture(_ url: URL) {
+    func setLockPicture(_ picked: URL) {
+        let url = keep(picked)
         do {
             for screen in NSScreen.screens { try NSWorkspace.shared.setDesktopImageURL(url, for: screen, options: [:]) }
             lockPicture = url
             remember(url)
         } catch { errorText = "Couldn’t set the lock screen picture: \(error.localizedDescription)" }
+    }
+
+    /// Pictures the user chooses are copied into WallX's own folder, like videos. Reading them again from Downloads
+    /// or the Desktop on a later launch would make macOS ask for access to that folder.
+    private func keep(_ url: URL) -> URL {
+        let pictures = Aerials.support.appendingPathComponent("Pictures")
+        if url.path.hasPrefix("/System/") || url.path.hasPrefix("/Library/") || url.path.hasPrefix(pictures.path) { return url }
+        try? FileManager.default.createDirectory(at: pictures, withIntermediateDirectories: true)
+        let dest = pictures.appendingPathComponent(url.lastPathComponent)
+        if !FileManager.default.fileExists(atPath: dest.path) {
+            do { try FileManager.default.copyItem(at: url, to: dest) } catch { return url }
+        }
+        return dest
     }
 
     private func remember(_ url: URL) {
@@ -432,7 +446,8 @@ final class AppModel: ObservableObject {
         loadGallery()
     }
 
-    func setDesktopImage(_ url: URL?) {
+    func setDesktopImage(_ picked: URL?) {
+        let url = picked.map(keep)
         desktopImage = url
         d.set(url?.path, forKey: "desktopImage")
         if let url { remember(url) }     // for the gallery

@@ -235,6 +235,31 @@ To stay in step on unlock, WallX reads from the system log where the lock screen
 - **Older macOS.** The desktop video should work on macOS 15 and later. The lock screen video is not supported there, because those versions keep Apple's video wallpapers in a different place.
 
 <details>
+<summary><b>Permissions and what WallX touches</b></summary>
+
+<br>
+
+WallX asks for no special permissions: no Accessibility, no Screen Recording, no Full Disk Access. What macOS may show you:
+
+| When | What macOS shows | What to do |
+| --- | --- | --- |
+| First launch | A refusal to open an app from an unidentified developer | **System Settings → Privacy & Security → Open Anyway** |
+| You turn on **Open WallX at login** | A notice that WallX was added as a login item | Nothing; you can undo it in the same setting |
+| You pick a file from Desktop, Documents or Downloads | Possibly a request to let WallX access that folder | **Allow**. WallX copies the video or picture into its own folder and does not need the original again |
+
+What WallX reads and changes on your Mac:
+
+- its own folder, `~/Library/Application Support/WallX` (your library, chosen pictures, and the backup of Apple's video);
+- one video file in `~/Library/Application Support/com.apple.wallpaper/aerials/videos/`, which it replaces and can restore;
+- the system wallpaper setting, when it switches the system back to the video wallpaper or sets a lock screen picture you chose;
+- the system's wallpaper service, which it restarts so macOS loads the new file (the desktop flickers once);
+- the wallpaper service's log, to follow where the lock screen video is.
+
+It sends nothing over the network.
+
+</details>
+
+<details>
 <summary><b>Troubleshooting</b></summary>
 
 <br>
