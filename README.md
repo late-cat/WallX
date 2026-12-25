@@ -8,7 +8,7 @@
 
 <a href="https://github.com/late-cat/WallX/releases/latest/download/WallX.zip"><img src="https://img.shields.io/badge/Download_for_Mac-WallX_0.1-0A84FF?style=for-the-badge&logo=apple&logoColor=white" alt="Download WallX for Mac" height="44"></a>
 
-[Download](https://github.com/late-cat/WallX/releases/latest/download/WallX.zip) · [Get started](#get-started) · [Modes](#three-modes) · [Library](#library) · [Settings](#settings) · [How it works](#how-it-works)
+[Download](https://github.com/late-cat/WallX/releases/latest/download/WallX.zip) · [Get started](#get-started) · [Modes](#three-modes) · [Library](#library) · [Settings](#settings) · [How it works](#how-it-works) · [Help](#help)
 
 <br>
 
@@ -53,7 +53,7 @@ Both screens, lock screen only, or desktop only, with any picture on the other o
 <td valign="top">
 
 ### 🔋 Light on power
-Hardware decoding, and it never keeps your display awake.
+Hardware decoding, and the desktop video stops whenever it is hidden.
 
 </td>
 <td valign="top">
@@ -85,7 +85,7 @@ Off puts Apple's wallpaper back and leaves your Mac as it was.
 Lock your Mac with <kbd>Control</kbd> <kbd>Command</kbd> <kbd>Q</kbd> to see it.
 
 > [!TIP]
-> **Need a video to try?** Here is the [F1 demo clip](https://drive.google.com/file/d/1lkoq1xW8YVgNMS5TR-jv6lyhDvwgKVWR/view?usp=drive_link) used in the pictures on this page (4K, 26 seconds). It is a WebM file, so install ffmpeg first (`brew install ffmpeg`) and WallX converts it itself.
+> **Need a video to try?** Here is the [F1 demo clip](https://drive.google.com/file/d/1lkoq1xW8YVgNMS5TR-jv6lyhDvwgKVWR/view?usp=drive_link) used in the pictures on this page (4K, 26 seconds). It is a WebM file, so it needs ffmpeg ([see below](#good-to-know)).
 
 > [!TIP]
 > Never downloaded one of Apple's video wallpapers? In Wallpaper settings, click any of them once so macOS downloads it. WallX needs one to take the place of.
@@ -106,11 +106,12 @@ Building needs only Apple's Command Line Tools (`xcode-select --install`), not X
 
 </details>
 
+**A quick look around the app:**
+
 <div align="center">
-<br>
 <img src="docs/tour.gif" width="820" alt="A tour of WallX: the three modes, the library and the settings">
 <br>
-<sub>The three modes, the library and the settings.</sub>
+<sub>The three modes, then the library and the settings.</sub>
 </div>
 
 ## Three modes
@@ -196,7 +197,7 @@ A borderless window sits just above the system wallpaper and below your icons, o
 
 **On the lock screen**
 
-macOS only plays its own video wallpapers there. WallX converts your video to that exact format and puts it in the place of one of them, after backing up Apple's file.
+WallX converts your video to the exact format of Apple's video wallpapers and puts it in the place of one of them, after backing up Apple's file.
 
 </td>
 <td width="33%" valign="top">
@@ -236,6 +237,8 @@ To stay in step on unlock, WallX reads from the system log where the lock screen
 - **Locking shows a small change of picture.** macOS always resumes the lock screen video from where it last stopped.
 - **WebM and MKV** need [ffmpeg](https://ffmpeg.org) (`brew install ffmpeg`). WallX then converts them itself.
 - **Older macOS.** The desktop video should work on macOS 15 and later. The lock screen video is not supported there, because those versions keep Apple's video wallpapers in a different place.
+
+## Help
 
 <details>
 <summary><b>Permissions and what WallX touches</b></summary>
@@ -282,7 +285,7 @@ It sends nothing over the network.
 <br>
 
 - **Off:** use the Live wallpaper switch at the bottom of the sidebar, or in the menu bar. Apple's video goes back in its place, the desktop video stops, and nothing keeps running. Your library is kept.
-- **Uninstall:** turn it off, quit WallX, delete the app, and delete `~/Library/Application Support/WallX` (your library and the backup of Apple's video).
+- **Uninstall:** turn it off, switch off **Open WallX at login** in Settings, quit WallX from the menu bar, delete the app, and delete `~/Library/Application Support/WallX` (your library and the backup of Apple's video).
 
 </details>
 
