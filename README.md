@@ -1,35 +1,93 @@
+<div align="center">
+
+<img src="Resources/AppIcon-1024.png" width="148" alt="WallX icon">
+
 # WallX
 
-**Any video as a live wallpaper on your Mac, on the lock screen as well as the desktop.**
+### Any video as a live wallpaper on your Mac.<br>On the lock screen too.
 
-macOS only plays its own video wallpapers on the lock screen. WallX gets your video there too, plays it behind your desktop icons, and hands over between the two when you unlock.
+<a href="https://github.com/late-cat/WallX/releases/latest/download/WallX.zip"><img src="https://img.shields.io/badge/Download_for_Mac-WallX_0.1-0A84FF?style=for-the-badge&logo=apple&logoColor=white" alt="Download WallX for Mac" height="44"></a>
 
-![WallX showing the same video live on the lock screen and the desktop](docs/wallpaper.png)
+<p>
+<img src="https://img.shields.io/github/v/release/late-cat/WallX?style=flat-square&label=release&color=0A84FF" alt="Latest release">
+<img src="https://img.shields.io/badge/macOS-27-111111?style=flat-square&logo=apple&logoColor=white" alt="macOS 27">
+<img src="https://img.shields.io/badge/Apple_silicon-required-111111?style=flat-square" alt="Apple silicon">
+<img src="https://img.shields.io/github/license/late-cat/WallX?style=flat-square&color=34C759" alt="MIT licence">
+</p>
 
-## What it does
+[Download](https://github.com/late-cat/WallX/releases/latest) · [Install](#install) · [Get started](#get-started) · [Modes](#three-modes) · [Settings](#settings) · [How it works](#how-it-works)
 
-- **Lock screen video.** Your own video plays on the lock screen, in the place of one of Apple's video wallpapers.
-- **Desktop video.** The same video loops behind your icons, with hardware decoding, and pauses whenever you can't see it.
-- **Three modes.** Lock Screen & Desktop, Lock Screen only (with any picture on the desktop), or Desktop only (with any wallpaper on the lock screen).
-- **A library.** Add several videos and switch between them. Each one is converted once and kept.
-- **One switch to undo it all.** Turning live wallpaper off puts Apple's video back and leaves your Mac as it was.
+<br>
 
-## Requirements
+<img src="docs/demo.gif" width="760" alt="The same video playing on the lock screen and then on the desktop">
 
-- macOS 27 on an Apple silicon Mac. This is the only setup WallX has been tested on.
-- MP4 or MOV videos. For WebM or MKV, install [ffmpeg](https://ffmpeg.org) (`brew install ffmpeg`) and WallX converts them itself.
-- About 600 MB of free disk space for each video and fit you use on the lock screen.
+<sub>An illustration made from the demo video: your video on the lock screen, then on the desktop.</sub>
 
-The desktop video should work on macOS 15 and later. The lock screen video is not supported on older versions, which keep Apple's video wallpapers in a different place.
+</div>
+
+<br>
+
+macOS only plays its own video wallpapers on the lock screen. WallX gets **your** video there, plays it behind your desktop icons, and hands over between the two when you unlock.
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+### 🔒 Lock screen
+Your video plays on the lock screen, in the place of one of Apple's video wallpapers.
+
+</td>
+<td width="33%" valign="top">
+
+### 🖥️ Desktop
+The same video loops behind your icons, without a seam, and pauses when you can't see it.
+
+</td>
+<td width="33%" valign="top">
+
+### 🎞️ Library
+Add as many videos as you like. Each is converted once and kept, so switching is instant.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🎛️ Three modes
+Both screens, lock screen only, or desktop only, with any picture on the other one.
+
+</td>
+<td valign="top">
+
+### 🔋 Light on power
+Hardware decoding, and it never keeps your display awake.
+
+</td>
+<td valign="top">
+
+### ↩️ One switch to undo
+Off puts Apple's wallpaper back and leaves your Mac as it was.
+
+</td>
+</tr>
+</table>
 
 ## Install
 
-1. Download `WallX.zip` from the [latest release](../../releases/latest) and unzip it.
-2. Move **WallX** to your Applications folder.
-3. Open it. macOS will refuse the first time, because the app is not signed with a paid Apple developer certificate.
-4. Open **System Settings → Privacy & Security**, scroll down to the message about WallX, and click **Open Anyway**.
+<a href="https://github.com/late-cat/WallX/releases/latest/download/WallX.zip"><img src="https://img.shields.io/badge/Download-WallX.zip-0A84FF?style=for-the-badge&logo=apple&logoColor=white" alt="Download WallX.zip"></a>
 
-You can also build it yourself, which avoids the warning:
+1. **Download** `WallX.zip` with the button above and unzip it.
+2. **Move** WallX to your Applications folder.
+3. **Open** it. macOS refuses the first time, because WallX is not signed with a paid Apple developer certificate.
+4. Go to **System Settings → Privacy & Security**, scroll to the message about WallX, and click **Open Anyway**.
+
+> [!NOTE]
+> WallX needs **macOS 27** on an **Apple silicon** Mac. That is the only setup it has been tested on.
+
+<details>
+<summary><b>Build it yourself instead</b> (no warning from macOS)</summary>
+
+<br>
 
 ```bash
 git clone https://github.com/late-cat/WallX.git
@@ -40,110 +98,162 @@ open build/WallX.app
 
 Building needs only Apple's Command Line Tools (`xcode-select --install`), not Xcode.
 
-## First use
+</details>
 
-1. Click **Add Video…**, or drop a video on the window.
-2. Choose where it shows: **Lock Screen & Desktop**, **Lock Screen** or **Desktop**. The desktop changes at once.
-3. For the lock screen, WallX converts the video. A short clip takes about a minute; you only wait once per video.
-4. In **System Settings → Wallpaper**, select the Apple video wallpaper WallX names (for example "Golden Gate Sunset"). This is needed once. If you have never downloaded one of Apple's video wallpapers, click any of them there first so macOS downloads it.
+## Get started
 
-Lock your Mac (Control-Command-Q) to see it.
+| | |
+| :-: | --- |
+| **1** | Click **Add Video…**, or drop a video on the window. MP4 and MOV work as they are. |
+| **2** | Choose where it plays: **Lock Screen & Desktop**, **Lock Screen** or **Desktop**. The desktop changes at once. |
+| **3** | For the lock screen, WallX converts the video once. A short clip takes about a minute. |
+| **4** | In **System Settings → Wallpaper**, select the Apple video wallpaper WallX names, for example "Golden Gate Sunset". You do this once. |
 
-## The three modes
+Then lock your Mac with <kbd>Control</kbd> <kbd>Command</kbd> <kbd>Q</kbd> to see it.
 
-The switch under the previews chooses where your video plays. The two previews always show what each screen will display, marked **Live** for video and **Still** for a picture.
+> [!TIP]
+> Never downloaded one of Apple's video wallpapers? In Wallpaper settings, click any of them once so macOS downloads it. WallX needs one to take the place of.
 
-### Lock Screen & Desktop
+<div align="center">
+<br>
+<img src="docs/tour.gif" width="820" alt="A tour of WallX: the three modes, the library and the settings">
+<br>
+<sub>The three modes, the library and the settings.</sub>
+</div>
 
-The video is live on both. When you unlock, the desktop video carries on from the moment the lock screen reached.
+## Three modes
 
-### Lock Screen
+The two previews at the top of the window always show what each screen will display, marked **Live** for video and **Still** for a picture.
 
-The video plays on the lock screen only, and the desktop shows a picture.
+<table>
+<tr>
+<th width="33%">Lock Screen & Desktop</th>
+<th width="33%">Lock Screen</th>
+<th width="33%">Desktop</th>
+</tr>
+<tr>
+<td><img src="docs/wallpaper.png" alt="Both screens live"></td>
+<td><img src="docs/lock-screen-mode.png" alt="Lock Screen mode"></td>
+<td><img src="docs/desktop-mode.png" alt="Desktop mode"></td>
+</tr>
+<tr>
+<td valign="top">The video is live on both. On unlock, the desktop carries on from the moment the lock screen reached.</td>
+<td valign="top">The video plays on the lock screen. The desktop shows any picture you choose.</td>
+<td valign="top">The video plays on the desktop. The lock screen shows any wallpaper you choose.</td>
+</tr>
+</table>
 
-![Lock Screen mode, with a picture chosen for the desktop](docs/lock-screen-mode.png)
+**Choosing the other screen's picture.** Click a thumbnail, use **Choose a Picture…**, or use **Pick in Wallpaper Settings…** and pick any still wallpaper in Apple's own picker. In Lock Screen mode WallX moves that picture to the desktop and switches the system back to your video, so you keep both.
 
-Choose the desktop picture in one of three ways:
+**Fit to screen.** **Fill** covers the screen and crops what doesn't fit, **Fit** shows the whole video with bars, **Stretch** fills without cropping. The desktop changes at once; the lock screen converts once more the first time a video is used with a new fit.
 
-- click a thumbnail under **Desktop picture** (the video's own still frame, or a picture you used before);
-- **Choose a Picture…** for any image file;
-- **Pick in Wallpaper Settings…** to use Apple's own picker. Pick any still wallpaper there as usual, including ones macOS downloads: WallX moves it to the desktop and switches the system back to the video, so the lock screen keeps playing it.
+## Library
 
-### Desktop
+<img src="docs/library.png" alt="The library, with storage for each video">
 
-The video plays on the desktop only. The lock screen shows your normal macOS wallpaper, which you can choose under **Lock screen picture** or in System Settings.
+Click a video to use it. Right-click it to remove it. The **Storage** section shows what everything takes on disk, video by video:
 
-![Desktop mode, with a picture chosen for the lock screen](docs/desktop-mode.png)
+- **✕ on a chip** removes one converted copy (about 550 MB each, one per fit used).
+- **The trash button** removes a video and its copies. WallX asks first, and never touches the file you added it from.
+- **Remove All Converted Copies** keeps the videos. A removed copy is made again when it is next needed.
 
-### Fit to screen
+<details>
+<summary><b>What converting looks like</b></summary>
 
-**Fill** covers the whole screen and crops what doesn't fit, **Fit** shows the whole video with bars, and **Stretch** fills the screen without cropping. The desktop changes at once. On the lock screen the fit is part of the converted file, so the first time a video is used with a new fit it converts once more.
+<br>
 
-## Converting
+<img src="docs/converting.png" alt="A video being converted for the lock screen">
 
-The first time a video goes on the lock screen, WallX converts it and shows the progress. A short clip takes about a minute. The converted copy is kept, so switching back to that video later is instant.
+The first time a video goes on the lock screen, WallX converts it and shows the progress. The copy is kept, so switching back to that video later is instant.
 
-![A video being converted for the lock screen](docs/converting.png)
-
-## Library and storage
-
-The **Library** page holds every video you have added. Click one to use it; right-click it to remove it.
-
-![The library, with storage for each video](docs/library.png)
-
-The **Storage** section shows what the library takes on disk, video by video:
-
-- the size of each original;
-- each converted lock screen copy (one per fit used, about 550 MB each), with a ✕ to remove just that copy;
-- a trash button to remove a video and all its copies (WallX asks first; the file you added it from is not touched);
-- **Remove All Converted Copies**, which keeps the videos. A removed copy is made again the next time it is needed.
+</details>
 
 ## Settings
 
-![Settings](docs/settings.png)
+<img src="docs/settings.png" alt="Settings">
 
 | Setting | What it does | Default |
-| --- | --- | --- |
+| --- | --- | :-: |
 | **Open WallX at login** | Starts WallX with your Mac, so the desktop video is there after a restart. The lock screen video works even when WallX is not running. | Off |
 | **Pause on battery** | The desktop shows a still frame while the Mac is unplugged. | Off |
 | **Pause in Low Power Mode** | The same, whenever Low Power Mode is on. | On |
-| **Keep the display on after locking** | macOS turns the display off about 5 seconds after you lock if nothing is touched. This keeps it on for 15 seconds to 2 minutes so the video can be seen, then lets it sleep as usual. Longer uses more battery. | 30 seconds |
-| **Video wallpaper to replace** | Which of Apple's video wallpapers gives up its place to your video. The menu lists the ones downloaded on your Mac; with only one, there is nothing to choose. Apple's original is kept and comes back when you turn WallX off. | The first one found |
-| **Turn Live Wallpaper Off** | Goes back to the Mac's own wallpaper on both screens. The same as the switch at the bottom of the sidebar. | |
+| **Keep the display on after locking** | macOS turns the display off about 5 seconds after you lock. This keeps it on for 15 seconds to 2 minutes so the video can be seen. Longer uses more battery. | 30 s |
+| **Video wallpaper to replace** | Which of Apple's video wallpapers gives up its place to your video. Apple's original is kept and comes back when you turn WallX off. | First found |
+| **Turn Live Wallpaper Off** | Goes back to the Mac's own wallpaper on both screens. | |
 
-The desktop video also pauses by itself whenever you can't see it: when windows cover the desktop, when the display sleeps, and while the Mac is locked. It never keeps the display awake.
+The desktop video also pauses by itself whenever you can't see it: when windows cover the desktop, when the display sleeps, and while the Mac is locked.
 
-WallX lives in the menu bar. Closing the window does not quit it; the menu bar icon reopens the window, pauses the desktop video, turns live wallpaper off, or quits.
-
-## Turning it off and uninstalling
-
-- **Off:** use the Live wallpaper switch at the bottom of the sidebar (or in the menu bar). Apple's video goes back in its place, the desktop video stops, and nothing keeps running. Your library is kept.
-- **Uninstall:** turn it off, quit WallX, delete the app, and delete `~/Library/Application Support/WallX` (your library and the backup of Apple's video).
+WallX lives in the menu bar. Closing the window does not quit it.
 
 ## How it works
 
-**Desktop.** WallX opens a borderless window just above the system wallpaper and below the desktop icons, on every display, and plays the video there with `AVPlayerLooper`. It stops decoding when windows cover the desktop, when the display sleeps and while the Mac is locked, and it never keeps the display awake.
+```mermaid
+flowchart LR
+    V(["🎬 Your video"]) --> C["Convert once<br/>HEVC · 4K · 240 fps<br/>5 temporal levels"]
+    C --> S["Apple's video wallpaper slot<br/>(original backed up)"]
+    S --> L(["🔒 Lock screen plays it"])
+    V --> D(["🖥️ Desktop window<br/>behind your icons"])
+    L -. "hands over on unlock" .-> D
+```
 
-**Lock screen.** macOS keeps its downloaded video wallpapers in `~/Library/Application Support/com.apple.wallpaper/aerials/videos/`. WallX backs up one of them and puts your converted video in its place, keeping the file's size, date and download tags.
+<table>
+<tr>
+<td width="33%" valign="top">
 
-Simply renaming a video into that folder does not work: it plays once and then freezes or goes black. The reason is in how the system's wallpaper player works. Apple's files are 240 fps HEVC with *temporal levels*, and the player shows only the lower levels during normal playback, then steps up through the higher ones to slow the video to a stop when you unlock. A file without that level information fails at that step (`VideoSampleReadingErrors`, code 4: `noTemporalInfo`), and the player stays dead.
+**On the desktop**
+
+A borderless window sits just above the system wallpaper and below your icons, on every display, and loops the video with hardware decoding.
+
+</td>
+<td width="33%" valign="top">
+
+**On the lock screen**
+
+macOS only plays its own video wallpapers there. WallX converts your video to that exact format and puts it in the place of one of them, after backing up Apple's file.
+
+</td>
+<td width="33%" valign="top">
+
+**Between the two**
+
+For the first 45 seconds of a lock, the desktop video runs unseen in step with the lock screen, so on unlock it only has to fade in.
+
+</td>
+</tr>
+</table>
+
+<details>
+<summary><b>Why renaming a video into Apple's folder doesn't work</b></summary>
+
+<br>
+
+macOS keeps its downloaded video wallpapers in `~/Library/Application Support/com.apple.wallpaper/aerials/videos/`. A video simply renamed into that folder plays once, then freezes or goes black.
+
+The reason is how the system's wallpaper player works. Apple's files are 240 fps HEVC with *temporal levels*. The player shows only the lower levels during normal playback, then steps up through the higher ones to slow the video to a stop when you unlock. A file without that level information fails at that step (`VideoSampleReadingErrors`, code 4: `noTemporalInfo`), and the player stays dead.
 
 So WallX converts each video to what the player expects:
 
 - HEVC Main 10, 3840×2160, 240 fps, encoded with the Mac's hardware encoder (VideoToolbox) with temporal layers;
 - sample-level temporal information relabelled into the five levels Apple's files use, with the 60 fps frames in the levels the player shows;
-- the clip repeated to about five minutes, because the player hiccups each time a file ends.
+- the clip repeated to about five minutes, because the player hiccups each time a file ends;
+- the same size, date and download tags as Apple's file, swapped in as a single step.
 
-**Between the two.** When both are live, WallX reads from the system log where the lock screen video started, keeps the desktop video running unseen in step with it for the first 45 seconds of a lock, and fades it in on unlock. The other direction cannot be made seamless: macOS always resumes the lock screen video from where it last stopped.
+To stay in step on unlock, WallX reads from the system log where the lock screen video started.
 
-## Limits
+</details>
 
-- **Unofficial.** WallX relies on how macOS 27 stores and plays its wallpapers. A macOS update can change that; the desktop video would keep working, the lock screen video might not until WallX is updated.
-- **One manual step.** macOS has no way for an app to select a video wallpaper, so you select the replaced one in System Settings once.
-- **The lock screen video starts from where it last stopped**, so there is a small change of picture at the moment you lock.
-- **Not notarised.** See the note under Install.
+## Good to know
 
-## Troubleshooting
+- **Unofficial.** WallX relies on how macOS 27 stores and plays its wallpapers. An update can change that; the desktop video would keep working, the lock screen video might not until WallX is updated.
+- **One manual step.** macOS gives apps no way to select a video wallpaper, so you select the replaced one in System Settings once.
+- **Locking shows a small change of picture.** macOS always resumes the lock screen video from where it last stopped.
+- **WebM and MKV** need [ffmpeg](https://ffmpeg.org) (`brew install ffmpeg`). WallX then converts them itself.
+- **Older macOS.** The desktop video should work on macOS 15 and later. The lock screen video is not supported there, because those versions keep Apple's video wallpapers in a different place.
+
+<details>
+<summary><b>Troubleshooting</b></summary>
+
+<br>
 
 | What you see | What to do |
 | --- | --- |
@@ -152,8 +262,24 @@ So WallX converts each video to what the player expects:
 | "macOS can't read this video format" | The file is WebM or MKV and ffmpeg is not installed. Install ffmpeg, or use an MP4 or MOV. |
 | The Dock shows a blank icon | macOS caches icons; quit and reopen WallX. |
 
-## Licence
+</details>
 
-MIT © 2026 Bapi Mondal ([late-cat](https://github.com/late-cat)). See [LICENSE](LICENSE).
+<details>
+<summary><b>Turning it off and uninstalling</b></summary>
 
-WallX is a personal project and is not affiliated with Apple.
+<br>
+
+- **Off:** use the Live wallpaper switch at the bottom of the sidebar, or in the menu bar. Apple's video goes back in its place, the desktop video stops, and nothing keeps running. Your library is kept.
+- **Uninstall:** turn it off, quit WallX, delete the app, and delete `~/Library/Application Support/WallX` (your library and the backup of Apple's video).
+
+</details>
+
+---
+
+<div align="center">
+
+Made by **Bapi Mondal** ([late-cat](https://github.com/late-cat)) · MIT licence · [LICENSE](LICENSE)
+
+<sub>WallX is a personal project and is not affiliated with Apple.</sub>
+
+</div>
