@@ -8,14 +8,7 @@
 
 <a href="https://github.com/late-cat/WallX/releases/latest/download/WallX.zip"><img src="https://img.shields.io/badge/Download_for_Mac-WallX_0.1-0A84FF?style=for-the-badge&logo=apple&logoColor=white" alt="Download WallX for Mac" height="44"></a>
 
-<p>
-<a href="https://github.com/late-cat/WallX/releases/latest"><img src="https://img.shields.io/github/v/release/late-cat/WallX?style=flat-square&label=release&color=0A84FF" alt="Latest release"></a>
-<a href="#get-started"><img src="https://img.shields.io/badge/macOS-27-111111?style=flat-square&logo=apple&logoColor=white" alt="Needs macOS 27"></a>
-<a href="#get-started"><img src="https://img.shields.io/badge/Apple_silicon-required-111111?style=flat-square" alt="Needs Apple silicon"></a>
-<a href="LICENSE"><img src="https://img.shields.io/github/license/late-cat/WallX?style=flat-square&color=34C759" alt="MIT licence"></a>
-</p>
-
-[Get started](#get-started) · [Modes](#three-modes) · [Library](#library) · [Settings](#settings) · [How it works](#how-it-works)
+[Download](https://github.com/late-cat/WallX/releases/latest/download/WallX.zip) · [Get started](#get-started) · [Modes](#three-modes) · [Library](#library) · [Settings](#settings) · [How it works](#how-it-works)
 
 <br>
 
