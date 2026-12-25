@@ -10,12 +10,12 @@
 
 <p>
 <a href="https://github.com/late-cat/WallX/releases/latest"><img src="https://img.shields.io/github/v/release/late-cat/WallX?style=flat-square&label=release&color=0A84FF" alt="Latest release"></a>
-<a href="#install"><img src="https://img.shields.io/badge/macOS-27-111111?style=flat-square&logo=apple&logoColor=white" alt="Needs macOS 27"></a>
-<a href="#install"><img src="https://img.shields.io/badge/Apple_silicon-required-111111?style=flat-square" alt="Needs Apple silicon"></a>
+<a href="#get-started"><img src="https://img.shields.io/badge/macOS-27-111111?style=flat-square&logo=apple&logoColor=white" alt="Needs macOS 27"></a>
+<a href="#get-started"><img src="https://img.shields.io/badge/Apple_silicon-required-111111?style=flat-square" alt="Needs Apple silicon"></a>
 <a href="LICENSE"><img src="https://img.shields.io/github/license/late-cat/WallX?style=flat-square&color=34C759" alt="MIT licence"></a>
 </p>
 
-[Download](https://github.com/late-cat/WallX/releases/latest) · [Install](#install) · [Get started](#get-started) · [Modes](#three-modes) · [Settings](#settings) · [How it works](#how-it-works)
+[Get started](#get-started) · [Modes](#three-modes) · [Library](#library) · [Settings](#settings) · [How it works](#how-it-works)
 
 <br>
 
@@ -72,20 +72,30 @@ Off puts Apple's wallpaper back and leaves your Mac as it was.
 </tr>
 </table>
 
-## Install
-
-<a href="https://github.com/late-cat/WallX/releases/latest/download/WallX.zip"><img src="https://img.shields.io/badge/Download-WallX.zip-0A84FF?style=for-the-badge&logo=apple&logoColor=white" alt="Download WallX.zip"></a>
-
-1. **Download** `WallX.zip` with the button above and unzip it.
-2. **Move** WallX to your Applications folder.
-3. **Open** it. macOS refuses the first time, because WallX is not signed with a paid Apple developer certificate.
-4. Go to **System Settings → Privacy & Security**, scroll to the message about WallX, and click **Open Anyway**.
+## Get started
 
 > [!NOTE]
 > WallX needs **macOS 27** on an **Apple silicon** Mac. That is the only setup it has been tested on.
 
+**Install it**
+
+1. [Download `WallX.zip`](https://github.com/late-cat/WallX/releases/latest/download/WallX.zip), unzip it, and move **WallX** to your Applications folder.
+2. Open it. macOS refuses the first time, because WallX is not signed with a paid Apple developer certificate.
+3. Go to **System Settings → Privacy & Security**, scroll to the message about WallX, and click **Open Anyway**.
+
+**Set your wallpaper**
+
+4. Click **Add Video…**, or drop a video on the window. MP4 and MOV work as they are.
+5. Choose where it plays: **Lock Screen & Desktop**, **Lock Screen** or **Desktop**. The desktop changes at once; for the lock screen, WallX converts the video once (about a minute for a short clip).
+6. In **System Settings → Wallpaper**, select the Apple video wallpaper WallX names, for example "Golden Gate Sunset". You do this once.
+
+Lock your Mac with <kbd>Control</kbd> <kbd>Command</kbd> <kbd>Q</kbd> to see it.
+
+> [!TIP]
+> Never downloaded one of Apple's video wallpapers? In Wallpaper settings, click any of them once so macOS downloads it. WallX needs one to take the place of.
+
 <details>
-<summary><b>Build it yourself instead</b> (no warning from macOS)</summary>
+<summary><b>Prefer to build it yourself?</b> (no warning from macOS)</summary>
 
 <br>
 
@@ -99,20 +109,6 @@ open build/WallX.app
 Building needs only Apple's Command Line Tools (`xcode-select --install`), not Xcode.
 
 </details>
-
-## Get started
-
-| | |
-| :-: | --- |
-| **1** | Click **Add Video…**, or drop a video on the window. MP4 and MOV work as they are. |
-| **2** | Choose where it plays: **Lock Screen & Desktop**, **Lock Screen** or **Desktop**. The desktop changes at once. |
-| **3** | For the lock screen, WallX converts the video once. A short clip takes about a minute. |
-| **4** | In **System Settings → Wallpaper**, select the Apple video wallpaper WallX names, for example "Golden Gate Sunset". You do this once. |
-
-Then lock your Mac with <kbd>Control</kbd> <kbd>Command</kbd> <kbd>Q</kbd> to see it.
-
-> [!TIP]
-> Never downloaded one of Apple's video wallpapers? In Wallpaper settings, click any of them once so macOS downloads it. WallX needs one to take the place of.
 
 <div align="center">
 <br>
