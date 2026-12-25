@@ -405,7 +405,7 @@ struct WallpaperPage: View {
             }
             if m.lockReady, m.slotSelected == false {
                 HStack(alignment: .top) {
-                    Text("Another wallpaper was chosen in System Settings, so macOS is showing that on the lock screen.")
+                    Text(m.pickProblem ?? "Another wallpaper was chosen in System Settings, so macOS is showing that on the lock screen.")
                         .font(.callout).fixedSize(horizontal: false, vertical: true)
                     Spacer()
                     Button("Use My Video Again") { m.reselectSlot() }

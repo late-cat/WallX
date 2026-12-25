@@ -129,6 +129,8 @@ final class AppModel: ObservableObject {
     private var slotKey: String?                         // the system setting that means "the video slot is selected"
     private var storeSeen: Date?
     private var pendingKey: String?
+    /// Why a wallpaper picked in System Settings could not be moved to the desktop, for the warning.
+    @Published private(set) var pickProblem: String?
     private var slotLoggedAt: Date?                      // when the system log last said the slot had just been selected
 
     // The library: ~/Library/Application Support/WallX/Library/<id>/ with source.<ext> and aerial-<fit>.mov files.
@@ -224,7 +226,15 @@ final class AppModel: ObservableObject {
             return
         }
         slotSelected = false
-        adoptPickedWallpaper(expecting: key)
+        switch SystemWallpaper.picked() {
+        case .picture:
+            pickProblem = nil
+            adoptPickedWallpaper(expecting: key)
+        case .missing(let u):
+            pickProblem = "“\(u.deletingPathExtension().lastPathComponent)” was picked in System Settings, but its file is no longer in \(u.deletingLastPathComponent().lastPathComponent), so WallX can’t show it on the desktop. Pick a different picture, or go back to your video."
+        case .other:
+            pickProblem = "A wallpaper that isn’t a still picture was chosen in System Settings, so macOS shows it on the lock screen too. WallX can only move still pictures to the desktop."
+        }
     }
 
     /// Is this system setting the video slot? Either the one remembered from the user's own choice, or the slot by name.

@@ -74,13 +74,22 @@ enum SystemWallpaper {
         try? FileManager.default.copyItem(at: store, to: savedSlotState)
     }
 
-    /// The still picture the desktop shows now, if the user picked one (not a video wallpaper, not the default).
+    /// What the user picked in System Settings: a still picture WallX can read, a still picture whose file has gone
+    /// (macOS keeps showing its own cached copy), or something else (a video or dynamic wallpaper, or the default).
+    enum Picked { case picture(URL), missing(URL), other }
+
+    static func picked() -> Picked {
+        if let key = currentKey(), key.lowercased().contains("aerial") { return .other }
+        guard let screen = NSScreen.main ?? NSScreen.screens.first, let u = NSWorkspace.shared.desktopImageURL(for: screen),
+              u.isFileURL, u.lastPathComponent != "DefaultDesktop.heic",
+              ["heic", "heif", "jpg", "jpeg", "png", "tiff", "tif", "gif", "bmp", "webp"].contains(u.pathExtension.lowercased()) else { return .other }
+        return FileManager.default.fileExists(atPath: u.path) ? .picture(u) : .missing(u)
+    }
+
+    /// The still picture the desktop shows now, if the user picked one and its file can be read.
     static func pickedPicture() -> URL? {
-        if let key = currentKey(), key.lowercased().contains("aerial") { return nil }
-        guard let screen = NSScreen.main ?? NSScreen.screens.first, let u = NSWorkspace.shared.desktopImageURL(for: screen) else { return nil }
-        guard u.isFileURL, FileManager.default.fileExists(atPath: u.path), u.lastPathComponent != "DefaultDesktop.heic",
-              ["heic", "heif", "jpg", "jpeg", "png", "tiff", "tif", "gif", "bmp", "webp"].contains(u.pathExtension.lowercased()) else { return nil }
-        return u
+        if case .picture(let u) = picked() { return u }
+        return nil
     }
 
     /// Makes the video slot the system wallpaper: the setting remembered from when the user chose it, or, on a Mac
