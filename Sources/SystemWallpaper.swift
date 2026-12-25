@@ -86,6 +86,45 @@ enum SystemWallpaper {
         return FileManager.default.fileExists(atPath: u.path) ? .picture(u) : .missing(u)
     }
 
+    /// macOS keeps its own copy of every picture added as a wallpaper, and goes on showing it after the original file
+    /// has been deleted. Its wallpaper picker lists where that copy is. Reading it makes macOS ask the user once
+    /// whether WallX may access another app's data. Returns a copy in WallX's own folder, or nil.
+    static func recoverCopy(ofMissing original: URL) -> URL? {
+        let fm = FileManager.default
+        var buffer = [CChar](repeating: 0, count: Int(PATH_MAX))
+        guard confstr(_CS_DARWIN_USER_CACHE_DIR, &buffer, buffer.count) > 0 else { return nil }
+        let list = URL(fileURLWithPath: String(cString: buffer))
+            .appendingPathComponent("com.apple.wallpaper.agent/com.apple.wallpaper.view-model-cache/extension-com.apple.wallpaper.extension.image-desktop")
+        guard let data = try? Data(contentsOf: list), let root = try? PropertyListSerialization.propertyList(from: data, format: nil) else { return nil }
+        func firstFileURL(_ x: Any) -> URL? {
+            if let s = x as? String, s.hasPrefix("file://"), let u = URL(string: s) { return u }
+            if let d = x as? [String: Any] { for v in d.values { if let u = firstFileURL(v) { return u } } }
+            if let a = x as? [Any] { for v in a { if let u = firstFileURL(v) { return u } } }
+            return nil
+        }
+        func find(_ x: Any) -> URL? {
+            if let d = x as? [String: Any] {
+                if let id = (d["id"] as? [String: Any])?["id"] as? String, id == original.path, let t = d["thumbnail"], let u = firstFileURL(t) { return u }
+                for v in d.values { if let u = find(v) { return u } }
+            } else if let a = x as? [Any] {
+                for v in a { if let u = find(v) { return u } }
+            } else if let inner = x as? Data, let p = try? PropertyListSerialization.propertyList(from: inner, format: nil) {
+                return find(p)
+            }
+            return nil
+        }
+        guard let cached = find(root), cached.path != original.path,
+              let source = CGImageSourceCreateWithURL(cached as CFURL, nil),
+              let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = props[kCGImagePropertyPixelWidth] as? Int, width >= 1200 else { return nil }      // a small thumbnail would look blurred on the desktop
+        let pictures = Aerials.support.appendingPathComponent("Pictures")
+        try? fm.createDirectory(at: pictures, withIntermediateDirectories: true)
+        let dest = pictures.appendingPathComponent(original.deletingPathExtension().lastPathComponent).appendingPathExtension(cached.pathExtension.isEmpty ? "jpg" : cached.pathExtension)
+        try? fm.removeItem(at: dest)
+        guard (try? fm.copyItem(at: cached, to: dest)) != nil else { return nil }
+        return dest
+    }
+
     /// The still picture the desktop shows now, if the user picked one and its file can be read.
     static func pickedPicture() -> URL? {
         if case .picture(let u) = picked() { return u }

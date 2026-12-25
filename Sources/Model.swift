@@ -227,10 +227,19 @@ final class AppModel: ObservableObject {
         }
         slotSelected = false
         switch SystemWallpaper.picked() {
-        case .picture:
+        case .picture(let u):
             pickProblem = nil
-            adoptPickedWallpaper(expecting: key)
+            adoptPickedWallpaper(expecting: key, picture: u)
         case .missing(let u):
+            // macOS still shows its own copy of the picture; WallX asks for that copy (macOS confirms with the user once).
+            Task.detached(priority: .userInitiated) {
+                let copy = SystemWallpaper.recoverCopy(ofMissing: u)
+                await MainActor.run {
+                    guard let copy else { return }
+                    AppModel.shared.pickProblem = nil
+                    AppModel.shared.adoptPickedWallpaper(expecting: key, picture: copy)
+                }
+            }
             pickProblem = "“\(u.deletingPathExtension().lastPathComponent)” was picked in System Settings, but its file is no longer in \(u.deletingLastPathComponent().lastPathComponent), so WallX can’t show it on the desktop. Pick a different picture, or go back to your video."
         case .other:
             pickProblem = "A wallpaper that isn’t a still picture was chosen in System Settings, so macOS shows it on the lock screen too. WallX can only move still pictures to the desktop."
@@ -255,8 +264,8 @@ final class AppModel: ObservableObject {
         } catch { errorText = "Couldn’t switch the system wallpaper back to the video: \(error.localizedDescription)" }
     }
 
-    private func adoptPickedWallpaper(expecting key: String) {
-        guard pendingKey == key, SystemWallpaper.currentKey() == key, usesLock, lockReady, let id = slotID, let picture = SystemWallpaper.pickedPicture() else { return }
+    private func adoptPickedWallpaper(expecting key: String, picture: URL) {
+        guard pendingKey == key, SystemWallpaper.currentKey() == key, usesLock, lockReady, let id = slotID else { return }
         pendingKey = nil
         do {
             try SystemWallpaper.selectSlot(id)
