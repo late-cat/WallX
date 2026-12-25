@@ -231,7 +231,7 @@ final class AppModel: ObservableObject {
             pickProblem = nil
             adoptPickedWallpaper(expecting: key, picture: u)
         case .missing(let u):
-            // macOS still shows its own copy of the picture; WallX asks for that copy (macOS confirms with the user once).
+            // macOS still shows its own copy of the picture, which WallX can read only with Full Disk Access.
             Task.detached(priority: .userInitiated) {
                 let copy = SystemWallpaper.recoverCopy(ofMissing: u)
                 await MainActor.run {
@@ -240,7 +240,7 @@ final class AppModel: ObservableObject {
                     AppModel.shared.adoptPickedWallpaper(expecting: key, picture: copy)
                 }
             }
-            pickProblem = "“\(u.deletingPathExtension().lastPathComponent)” was picked in System Settings, but its file is no longer in \(u.deletingLastPathComponent().lastPathComponent), so WallX can’t show it on the desktop. Pick a different picture, or go back to your video."
+            pickProblem = "“\(u.deletingPathExtension().lastPathComponent)” was picked in System Settings, but its file is no longer in \(u.deletingLastPathComponent().lastPathComponent), and macOS keeps its own copy locked away, so WallX can’t show it on the desktop. Use a picture whose file is still on this Mac, or go back to your video."
         case .other:
             pickProblem = "A wallpaper that isn’t a still picture was chosen in System Settings, so macOS shows it on the lock screen too. WallX can only move still pictures to the desktop."
         }

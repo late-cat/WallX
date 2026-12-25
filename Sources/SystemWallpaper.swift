@@ -87,8 +87,9 @@ enum SystemWallpaper {
     }
 
     /// macOS keeps its own copy of every picture added as a wallpaper, and goes on showing it after the original file
-    /// has been deleted. Its wallpaper picker lists where that copy is. Reading it makes macOS ask the user once
-    /// whether WallX may access another app's data. Returns a copy in WallX's own folder, or nil.
+    /// has been deleted. Its wallpaper picker lists where that copy is, but macOS only lets an app read it when the
+    /// user has given that app Full Disk Access, which WallX never asks for. So this normally returns nil; with that
+    /// access it returns a copy in WallX's own folder.
     static func recoverCopy(ofMissing original: URL) -> URL? {
         let fm = FileManager.default
         var buffer = [CChar](repeating: 0, count: Int(PATH_MAX))
