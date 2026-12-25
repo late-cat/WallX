@@ -108,6 +108,10 @@ final class AppModel: ObservableObject {
         lockStatus = state == "converting" ? "Converting for the lock screen…" : "Live on the lock screen, in place of “\(currentSlot?.name ?? "Golden Gate Sunset")”."
         if state == "converting" { progress = 0.43 }
         lockPicture = SystemWallpaper.pickedPicture()
+        // Snapshots for the README choose their own pictures, so each mode shows what it does.
+        let env = ProcessInfo.processInfo.environment
+        if let p = env["WALLX_PREVIEW_DESKTOP"] { desktopImage = p.isEmpty ? nil : URL(fileURLWithPath: p) }
+        if let p = env["WALLX_PREVIEW_LOCK"] { lockPicture = p.isEmpty ? nil : URL(fileURLWithPath: p) }
         if state == "notice" { notice = "“Sonoma” is now your desktop picture. The lock screen keeps your video." }
         if state == "error" { errorText = "macOS can't read this video format. Use an MP4 or MOV file, or install ffmpeg to convert it automatically." }
     }
