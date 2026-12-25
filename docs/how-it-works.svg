@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 380" width="1000" height="380" role="img" aria-label="How WallX works: your video is converted once and put in the place of one of Apple's video wallpapers, which the lock screen plays. The same video plays in a window on the desktop, and the two hand over on unlock.">
+  <style>
+    .t { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #f5f7fa; font-size: 17px; font-weight: 600; }
+    .s { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #9aa5b5; font-size: 13px; }
+    .k { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #7fb6ff; font-size: 12px; font-weight: 600; letter-spacing: 1px; }
+    .box { fill: #1b2230; stroke: #323c4f; stroke-width: 1.5; }
+    .end { fill: #10294a; stroke: #2f81f7; stroke-width: 1.8; }
+    .flow { fill: none; stroke: #4c9aff; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 2 10; animation: run 1.1s linear infinite; }
+    .link { fill: none; stroke: #7d8aa0; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 2 8; animation: run 1.6s linear infinite; }
+    .head { fill: #4c9aff; }
+    @keyframes run { to { stroke-dashoffset: -24; } }
+    @media (prefers-reduced-motion: reduce) { .flow, .link { animation: none; } }
+  </style>
+  <rect x="1" y="1" width="998" height="378" rx="18" fill="#0f141c" stroke="#262d3a"/>
+
+  <!-- step labels -->
+  <text class="k" x="42" y="52">YOUR VIDEO</text>
+  <text class="k" x="250" y="52">CONVERTED ONCE</text>
+  <text class="k" x="528" y="52">PUT IN APPLE'S PLACE</text>
+  <text class="k" x="812" y="52">WHAT YOU SEE</text>
+
+  <!-- your video -->
+  <rect class="box" x="40" y="68" width="160" height="96" rx="14"/>
+  <path d="M106 100 L106 132 L134 116 Z" fill="#f5f7fa"/>
+  <text class="s" x="120" y="152" text-anchor="middle">any MP4 or MOV</text>
+
+  <!-- convert -->
+  <rect class="box" x="248" y="68" width="232" height="96" rx="14"/>
+  <text class="t" x="364" y="103" text-anchor="middle">Apple's wallpaper format</text>
+  <text class="s" x="364" y="126" text-anchor="middle">HEVC · 4K · 240 fps</text>
+  <text class="s" x="364" y="145" text-anchor="middle">5 temporal levels · 5 minutes</text>
+
+  <!-- slot -->
+  <rect class="box" x="526" y="68" width="232" height="96" rx="14"/>
+  <text class="t" x="642" y="103" text-anchor="middle">A video wallpaper slot</text>
+  <text class="s" x="642" y="126" text-anchor="middle">e.g. Golden Gate Sunset</text>
+  <text class="s" x="642" y="145" text-anchor="middle">Apple's original is backed up</text>
+
+  <!-- lock screen -->
+  <rect class="end" x="806" y="68" width="156" height="96" rx="14"/>
+  <text class="t" x="884" y="110" text-anchor="middle">Lock screen</text>
+  <text class="s" x="884" y="133" text-anchor="middle">your video, live</text>
+
+  <!-- desktop -->
+  <rect class="end" x="806" y="252" width="156" height="96" rx="14"/>
+  <text class="t" x="884" y="294" text-anchor="middle">Desktop</text>
+  <text class="s" x="884" y="317" text-anchor="middle">behind your icons</text>
+
+  <!-- arrows along the top -->
+  <path class="flow" d="M204 116 H238"/><path class="head" d="M238 109 L250 116 L238 123 Z" transform="translate(-4 0)"/>
+  <path class="flow" d="M484 116 H516"/><path class="head" d="M516 109 L528 116 L516 123 Z" transform="translate(-4 0)"/>
+  <path class="flow" d="M762 116 H796"/><path class="head" d="M796 109 L808 116 L796 123 Z" transform="translate(-4 0)"/>
+
+  <!-- straight to the desktop -->
+  <path class="flow" d="M120 168 V300 H796"/><path class="head" d="M796 293 L808 300 L796 307 Z" transform="translate(-4 0)"/>
+  <text class="k" x="140" y="288">PLAYED AS IT IS, IN WALLX'S OWN WINDOW</text>
+  <text class="s" x="140" y="326">no conversion · hardware decoding · pauses when hidden</text>
+
+  <!-- hand-over -->
+  <path class="link" d="M884 170 V246"/>
+  <text class="s" x="872" y="205" text-anchor="end">hands over</text>
+  <text class="s" x="872" y="222" text-anchor="end">on unlock</text>
+</svg>

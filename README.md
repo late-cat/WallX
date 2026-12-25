@@ -187,14 +187,9 @@ WallX lives in the menu bar. Closing the window does not quit it.
 
 ## How it works
 
-```mermaid
-flowchart LR
-    V(["🎬 Your video"]) --> C["Convert once<br/>HEVC · 4K · 240 fps<br/>5 temporal levels"]
-    C --> S["Apple's video wallpaper slot<br/>(original backed up)"]
-    S --> L(["🔒 Lock screen plays it"])
-    V --> D(["🖥️ Desktop window<br/>behind your icons"])
-    L -. "hands over on unlock" .-> D
-```
+<div align="center">
+<img src="docs/how-it-works.svg" width="900" alt="How WallX works: your video is converted once and put in the place of one of Apple's video wallpapers, which the lock screen plays. The same video plays in WallX's own window on the desktop, and the two hand over on unlock.">
+</div>
 
 <table>
 <tr>
