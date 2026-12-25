@@ -25,6 +25,8 @@ cat > "$APP/Contents/Info.plist" <<'EOF'
 </dict></plist>
 EOF
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+# Each build carries its date and time, shown in About, so it is clear which download is installed.
+/usr/libexec/PlistBuddy -c "Set :CFBundleVersion $(date +%Y%m%d.%H%M)" "$APP/Contents/Info.plist"
 codesign --force --sign - "$APP" 2>/dev/null
 touch "$APP"
 echo "built $APP"

@@ -612,7 +612,7 @@ struct AboutPage: View {
     @ObservedObject var m = AppModel.shared
 
     var body: some View {
-        PageScaffold(title: "About", subtitle: "WallX 0.1 · Any video as a live wallpaper on your Mac.",
+        PageScaffold(title: "About", subtitle: "WallX \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1") (build \(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "–")) · Any video as a live wallpaper on your Mac.",
                      trailing: { Image(nsImage: NSApp.applicationIconImage).resizable().interpolation(.high).frame(width: 72, height: 72) }) {
             Card(title: "How it works") {
                 point("display", "On the desktop", "WallX plays your video in its own window behind your icons, with hardware decoding. It loops without a seam and pauses whenever you can't see it.")
