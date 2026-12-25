@@ -7,6 +7,9 @@ enum SystemWallpaper {
         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/com.apple.wallpaper/Store/Index.plist")
     }
     static var savedSlotState: URL { Aerials.support.appendingPathComponent("slot-state.plist") }
+    /// What the Mac showed before WallX switched it to the video slot, put back when WallX is turned off.
+    static var previousState: URL { Aerials.support.appendingPathComponent("previous-wallpaper.plist") }
+    static let aerialProvider = "com.apple.wallpaper.choice.aerials"
 
     static func modified() -> Date? { (try? FileManager.default.attributesOfItem(atPath: store.path))?[.modificationDate] as? Date }
 
@@ -18,7 +21,9 @@ enum SystemWallpaper {
             guard let d = x as? [String: Any] else { return }
             if let desktop = d["Desktop"] as? [String: Any], let content = desktop["Content"] as? [String: Any], let choices = content["Choices"] as? [[String: Any]] {
                 for c in choices {
-                    let config = (c["Configuration"] as? Data)?.base64EncodedString() ?? ""
+                    var config = (c["Configuration"] as? Data)?.base64EncodedString() ?? ""
+                    if let data = c["Configuration"] as? Data, let inner = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+                       let asset = inner["assetID"] as? String { config = "aerial:" + asset.uppercased() }
                     let files = (c["Files"] as? [Any])?.count ?? 0
                     parts.append("\(path)|\(c["Provider"] as? String ?? "")|\(config)|\(files)")
                 }
@@ -30,6 +35,37 @@ enum SystemWallpaper {
     }
 
     static func currentKey() -> String? { choiceKey(of: store) }
+
+    /// The key the present setting would have with the given video wallpaper chosen everywhere.
+    static func key(forAerial assetID: String) -> String? {
+        guard let key = currentKey() else { return nil }
+        let lines = key.split(separator: "\n").map { line -> String in
+            let path = line.split(separator: "|", maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init) ?? ""
+            return "\(path)|\(aerialProvider)|aerial:\(assetID.uppercased())|0"
+        }
+        return Set(lines).sorted().joined(separator: "\n")
+    }
+
+    /// The present setting with every desktop choice replaced by the given video wallpaper.
+    private static func storeData(selecting assetID: String) throws -> Data {
+        let root = try PropertyListSerialization.propertyList(from: Data(contentsOf: store), format: nil)
+        let config = try PropertyListSerialization.data(fromPropertyList: ["assetID": assetID], format: .binary, options: 0)
+        func walk(_ x: Any) -> Any {
+            guard var d = x as? [String: Any] else { return x }
+            for (k, v) in d {
+                if k == "Desktop", var desktop = v as? [String: Any], var content = desktop["Content"] as? [String: Any] {
+                    content["Choices"] = [["Provider": aerialProvider, "Files": [Any](), "Configuration": config] as [String: Any]]
+                    desktop["Content"] = content
+                    desktop["LastSet"] = Date()
+                    d[k] = desktop
+                } else if k != "Idle" {
+                    d[k] = walk(v)
+                }
+            }
+            return d
+        }
+        return try PropertyListSerialization.data(fromPropertyList: walk(root), format: .binary, options: 0)
+    }
     static func savedKey() -> String? { choiceKey(of: savedSlotState) }
 
     /// Remembers the present setting as "the video slot is selected".
@@ -47,10 +83,31 @@ enum SystemWallpaper {
         return u
     }
 
-    /// Puts the remembered setting back. The wallpaper service only reads it when it starts, and would overwrite the
-    /// file with its own copy if asked to quit politely, so it is ended outright; launchd starts it again at once.
-    static func restoreSlotState() throws {
-        let data = try Data(contentsOf: savedSlotState)
+    /// Makes the video slot the system wallpaper: the setting remembered from when the user chose it, or, on a Mac
+    /// where that never happened, one written here. What was showing before is kept for `restorePrevious`.
+    static func selectSlot(_ assetID: String) throws {
+        let fm = FileManager.default
+        // Moving from one video slot to another must not replace the picture the Mac had before WallX with a slot.
+        let current = currentKey() ?? ""
+        let showsVideo = current.contains(aerialProvider) || current.contains("|default|")
+        if !(showsVideo && fm.fileExists(atPath: previousState.path)) {
+            try? fm.removeItem(at: previousState)
+            try? fm.copyItem(at: store, to: previousState)
+        }
+        let data = try (try? Data(contentsOf: savedSlotState)) ?? storeData(selecting: assetID)
+        try write(data)
+    }
+
+    /// Puts back the wallpaper the Mac showed before WallX selected the video slot. False when there is none saved.
+    @discardableResult static func restorePrevious() -> Bool {
+        guard let data = try? Data(contentsOf: previousState) else { return false }
+        try? FileManager.default.removeItem(at: previousState)
+        return (try? write(data)) != nil
+    }
+
+    /// The wallpaper service only reads the setting when it starts, and would overwrite the file with its own copy
+    /// if asked to quit politely, so it is ended outright; launchd starts it again at once.
+    private static func write(_ data: Data) throws {
         try data.write(to: store, options: .atomic)
         for args in [["-9", "WallpaperAgent"], ["WallpaperAerialsExtension"]] {
             let p = Process()

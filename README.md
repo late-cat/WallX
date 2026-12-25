@@ -72,18 +72,18 @@ Off puts Apple's wallpaper back and leaves your Mac as it was.
 
 **Install it**
 
-1. [Download `WallX.zip`](https://github.com/late-cat/WallX/releases/latest/download/WallX.zip), unzip it, and move **WallX** to your Applications folder.
-2. Open it. The first time, macOS shows **“WallX” Not Opened**: *“Apple could not verify “WallX” is free of malware that may harm your Mac or compromise your privacy.”* Click **Done**, not Move to Bin.
+1. [Download `WallX.zip`](https://github.com/late-cat/WallX/releases/latest/download/WallX.zip), and unzip it.
+2. Open **WallX**. The first time, macOS shows **“WallX” Not Opened**: *“Apple could not verify “WallX” is free of malware that may harm your Mac or compromise your privacy.”* Click **Done**, not Move to Bin.
 3. Open **System Settings → Privacy & Security** and scroll down to **Security**. Next to *“WallX” was blocked to protect your Mac*, click **Open Anyway**, then **Open Anyway** again, and confirm with Touch ID or your password.
+4. WallX opens and offers to move itself to your Applications folder. Click **Move to Applications**.
 
 > [!IMPORTANT]
 > That warning appears because WallX is not signed with a paid Apple developer certificate, not because something is wrong with it. You only do this once. The code is all in this repository, and you can [build it yourself](#build-it-yourself) to avoid the warning.
 
 **Set your wallpaper**
 
-4. Click **Add Video…**, or drop a video on the window. MP4 and MOV work as they are.
-5. Choose where it plays: **Lock Screen & Desktop**, **Lock Screen** or **Desktop**. The desktop changes at once; for the lock screen, WallX converts the video once (about a minute for a short clip).
-6. In **System Settings → Wallpaper**, select the Apple video wallpaper WallX names, for example "Golden Gate Sunset". You do this once.
+5. Click **Add Video…**, or drop a video on the window. MP4 and MOV work as they are.
+6. Choose where it plays: **Lock Screen & Desktop**, **Lock Screen** or **Desktop**. The desktop changes at once; for the lock screen, WallX converts the video once (about a minute for a short clip) and switches your Mac to it.
 
 Lock your Mac with <kbd>Control</kbd> <kbd>Command</kbd> <kbd>Q</kbd> to see it.
 
@@ -237,7 +237,7 @@ To stay in step on unlock, WallX reads from the system log where the lock screen
 ## Good to know
 
 - **Unofficial.** WallX relies on how macOS 27 stores and plays its wallpapers. An update can change that; the desktop video would keep working, the lock screen video might not until WallX is updated.
-- **One manual step.** macOS gives apps no way to select a video wallpaper, so you select the replaced one in System Settings once.
+- **It goes by an Apple name in System Settings.** Your video takes the place of one of Apple's video wallpapers, so System Settings → Wallpaper shows that one, for example "Golden Gate Sunset", as selected. WallX selects it for you; leave it selected.
 - **Locking shows a small change of picture.** macOS always resumes the lock screen video from where it last stopped.
 - **WebM and MKV** need [ffmpeg](https://ffmpeg.org) (`brew install ffmpeg`). WallX then converts them itself.
 - **Older macOS.** The desktop video should work on macOS 15 and later. The lock screen video is not supported there, because those versions keep Apple's video wallpapers in a different place.
@@ -276,7 +276,7 @@ It sends nothing over the network.
 
 | What you see | What to do |
 | --- | --- |
-| The lock screen shows a still picture or Apple's own video | In System Settings → Wallpaper, select the video wallpaper WallX names. WallX shows a warning when macOS is set to something else. |
+| The lock screen shows a still picture or Apple's own video | Another wallpaper was chosen in System Settings. Open WallX and click **Use My Video Again** on the warning. |
 | The lock screen is black or frozen | Turn Live wallpaper off and on again. This reinstalls the video and restarts the system's wallpaper service. |
 | "macOS can't read this video format" | The file is WebM or MKV and ffmpeg is not installed. Install ffmpeg, or use an MP4 or MOV. |
 | The Dock shows a blank icon | macOS caches icons; quit and reopen WallX. |
@@ -288,7 +288,7 @@ It sends nothing over the network.
 
 <br>
 
-- **Off:** use the Live wallpaper switch at the bottom of the sidebar, or in the menu bar. Apple's video goes back in its place, the desktop video stops, and nothing keeps running. Your library is kept.
+- **Off:** use the Live wallpaper switch at the bottom of the sidebar, or in the menu bar. Apple's video goes back in its place, your Mac returns to the wallpaper it had before, the desktop video stops, and nothing keeps running. Your library is kept.
 - **Uninstall:** turn it off, switch off **Open WallX at login** in Settings, quit WallX from the menu bar, delete the app, and delete `~/Library/Application Support/WallX` (your library and the backup of Apple's video).
 
 </details>

@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
+        if !CommandLine.arguments.contains("--uninstall"), moveToApplicationsIfWanted() { return }
         AppModel.shared.start()
         // `kill` and logout send SIGTERM, which skips applicationWillTerminate; this lets the app clean up first.
         signal(SIGTERM, SIG_IGN)
@@ -41,6 +42,49 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         // `--import <path>` chooses a video from the command line; with no video yet, the window opens.
         if let i = args.firstIndex(of: "--import"), i + 1 < args.count { AppModel.shared.importVideo(URL(fileURLWithPath: args[i + 1])) }
         if AppModel.shared.sourceURL == nil || args.contains("--show") { showWindow() }
+    }
+
+    /// A download is opened from wherever it was unzipped, and macOS then runs it from a hidden read-only copy, where
+    /// "Open at login" cannot work. On first launch WallX offers to put itself in Applications and reopens from there.
+    /// True when the app is about to quit for that.
+    private func moveToApplicationsIfWanted() -> Bool {
+        let fm = FileManager.default
+        let here = Bundle.main.bundleURL
+        let path = here.path
+        let d = UserDefaults.standard
+        guard !path.hasPrefix("/Applications/"), !path.hasPrefix(NSHomeDirectory() + "/Applications/"),
+              here.deletingLastPathComponent().lastPathComponent != "build",        // a developer's own build stays where it is
+              !d.bool(forKey: "keepOutsideApplications") else { return false }
+        NSApp.activate(ignoringOtherApps: true)
+        let a = NSAlert()
+        a.messageText = "Move WallX to your Applications folder?"
+        a.informativeText = "WallX works best from Applications: it can then open at login and is easy to find. It reopens from there straight away."
+        a.addButton(withTitle: "Move to Applications")
+        a.addButton(withTitle: "Not Now")
+        guard a.runModal() == .alertFirstButtonReturn else { d.set(true, forKey: "keepOutsideApplications"); return false }
+        let dest = URL(fileURLWithPath: "/Applications/WallX.app")
+        do {
+            if fm.fileExists(atPath: dest.path) { try fm.trashItem(at: dest, resultingItemURL: nil) }
+            try fm.copyItem(at: here, to: dest)
+        } catch {
+            let b = NSAlert()
+            b.messageText = "WallX couldn’t move itself"
+            b.informativeText = "\(error.localizedDescription)\n\nYou can drag WallX into Applications yourself."
+            b.runModal()
+            return false
+        }
+        // The copy carries the download's quarantine mark, which would bring the "not opened" warning back.
+        let x = Process()
+        x.executableURL = URL(fileURLWithPath: "/usr/bin/xattr")
+        x.arguments = ["-dr", "com.apple.quarantine", dest.path]
+        x.standardOutput = FileHandle.nullDevice; x.standardError = FileHandle.nullDevice
+        try? x.run(); x.waitUntilExit()
+        // Opened a moment after this copy has gone, so the two are never running together.
+        let open = Process()
+        open.executableURL = URL(fileURLWithPath: "/bin/sh")
+        open.arguments = ["-c", "sleep 1; /usr/bin/open \"$0\" --args --show", dest.path]
+        try? open.run()
+        exit(0)
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {

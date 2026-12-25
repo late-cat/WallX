@@ -105,7 +105,7 @@ final class AppModel: ObservableObject {
         loadGallery()
         lockReady = state != "converting" && state != "empty"
         slotSelected = state == "warning" ? false : true
-        lockStatus = state == "converting" ? "Converting for the lock screen…" : "Live on the lock screen, in place of “\(currentSlot?.name ?? "Golden Gate Sunset")”."
+        lockStatus = state == "converting" ? "Converting for the lock screen…" : "Your video is live on the lock screen."
         if state == "converting" { progress = 0.43 }
         lockPicture = SystemWallpaper.pickedPicture()
         // Snapshots for the README choose their own pictures, so each mode shows what it does.
@@ -129,6 +129,7 @@ final class AppModel: ObservableObject {
     private var slotKey: String?                         // the system setting that means "the video slot is selected"
     private var storeSeen: Date?
     private var pendingKey: String?
+    private var slotLoggedAt: Date?                      // when the system log last said the slot had just been selected
 
     // The library: ~/Library/Application Support/WallX/Library/<id>/ with source.<ext> and aerial-<fit>.mov files.
     var libraryRoot: URL {
@@ -201,26 +202,58 @@ final class AppModel: ObservableObject {
             if m != storeSeen { storeSeen = m; let p = SystemWallpaper.pickedPicture(); if p != lockPicture { lockPicture = p; if let p { remember(p) } } }
             return
         }
-        guard usesLock, lockReady, let slotKey else { return }
+        guard usesLock, lockReady, !working else { return }
         let m = SystemWallpaper.modified()
         guard m != storeSeen else { return }
         storeSeen = m
         guard let now = SystemWallpaper.currentKey() else { return }
-        if now == slotKey { slotSelected = true; pendingKey = nil; return }
-        slotSelected = false
+        if isSlot(now) { slotSelected = true; pendingKey = nil; return }
         pendingKey = now
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in self?.adoptPickedWallpaper(expecting: now) }   // let the choice settle
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.settleSystemWallpaper(now) }   // let the choice settle
+    }
+
+    private func settleSystemWallpaper(_ key: String) {
+        guard pendingKey == key, SystemWallpaper.currentKey() == key, usesLock, lockReady else { return }
+        // macOS stores its own default wallpaper without naming it, so a setting WallX cannot read may still be the
+        // slot. The wallpaper service's log says so when it is.
+        if let t = slotLoggedAt, Date().timeIntervalSince(t) < 6 {
+            SystemWallpaper.captureSlotState()
+            slotKey = SystemWallpaper.savedKey()
+            slotSelected = true
+            pendingKey = nil
+            return
+        }
+        slotSelected = false
+        adoptPickedWallpaper(expecting: key)
+    }
+
+    /// Is this system setting the video slot? Either the one remembered from the user's own choice, or the slot by name.
+    private func isSlot(_ key: String) -> Bool {
+        if let slotKey, key == slotKey { return true }
+        if let id = slotID, key == SystemWallpaper.key(forAerial: id) { return true }
+        return false
+    }
+
+    /// The button on the warning: macOS was switched to another wallpaper, and the user wants the video back.
+    func reselectSlot() {
+        guard let id = slotID, usesLock, lockReady else { return }
+        do {
+            try SystemWallpaper.selectSlot(id)
+            slotSelected = true
+            systemStart = nil; estimatedStill = 0
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.storeSeen = SystemWallpaper.modified() }
+        } catch { errorText = "Couldn’t switch the system wallpaper back to the video: \(error.localizedDescription)" }
     }
 
     private func adoptPickedWallpaper(expecting key: String) {
-        guard pendingKey == key, SystemWallpaper.currentKey() == key, usesLock, lockReady, let picture = SystemWallpaper.pickedPicture() else { return }
+        guard pendingKey == key, SystemWallpaper.currentKey() == key, usesLock, lockReady, let id = slotID, let picture = SystemWallpaper.pickedPicture() else { return }
         pendingKey = nil
-        if isBoth { mode = .lock }
-        setDesktopImage(picture)
         do {
-            try SystemWallpaper.restoreSlotState()
+            try SystemWallpaper.selectSlot(id)
             slotSelected = true
             systemStart = nil; estimatedStill = 0
+            if isBoth { mode = .lock }
+            setDesktopImage(picture)
             notice = "“\(picture.deletingPathExtension().lastPathComponent)” is now your desktop picture. The lock screen keeps your video."
         } catch {
             errorText = "Couldn’t switch the system wallpaper back to the video: \(error.localizedDescription)"
@@ -229,11 +262,12 @@ final class AppModel: ObservableObject {
 
     /// Called when the system log shows the slot was just selected: that setting is the one to remember.
     private func slotWasSelected() {
-        slotSelected = true
+        slotLoggedAt = Date()
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
-            guard let self, self.slotSelected == true else { return }
-            SystemWallpaper.captureSlotState()
-            self.slotKey = SystemWallpaper.savedKey()
+            guard let self, let now = SystemWallpaper.currentKey() else { return }
+            if !self.isSlot(now) { SystemWallpaper.captureSlotState(); self.slotKey = SystemWallpaper.savedKey() }
+            self.slotSelected = true
+            self.pendingKey = nil
             self.storeSeen = SystemWallpaper.modified()
         }
     }
@@ -495,6 +529,7 @@ final class AppModel: ObservableObject {
     private func slotChanged(from old: String?) {
         d.set(slotID, forKey: "slotID")
         slotSelected = nil
+        storeSeen = nil
         if old != nil { try? FileManager.default.removeItem(at: SystemWallpaper.savedSlotState); slotKey = nil }
         guard let old, old != slotID, let previous = slots.first(where: { $0.id == old }), Aerials.isOurs(previous) else { apply(); return }
         try? Aerials.restore(previous)       // give the old slot its own video back
@@ -520,7 +555,9 @@ final class AppModel: ObservableObject {
                 if Aerials.isOurs(slot) {
                     try Aerials.restore(slot)
                     d.removeObject(forKey: "installedSignature")
-                    await reloadWallpaper()
+                    // The Mac goes back to the wallpaper it showed before WallX chose the video slot, if it is still on the slot.
+                    if let now = SystemWallpaper.currentKey(), isSlot(now), SystemWallpaper.restorePrevious() { storeSeen = nil }
+                    else { await reloadWallpaper() }
                 }
                 lockReady = false
                 lockStatus = !enabled ? "WallX is off." : (sourceURL == nil ? "Choose a video to begin." : "The lock screen shows your normal wallpaper.")
@@ -562,15 +599,15 @@ final class AppModel: ObservableObject {
                 d.set(installed, forKey: "installedSignature")
                 await reloadWallpaper()
             }
-            if let slotKey, let now = SystemWallpaper.currentKey(), now != slotKey {
-                try SystemWallpaper.restoreSlotState()      // macOS was showing a still picture: back to the video slot
+            if let now = SystemWallpaper.currentKey(), !isSlot(now) {
+                try SystemWallpaper.selectSlot(slot.id)     // macOS was showing something else: WallX chooses the video slot itself
                 systemStart = nil; estimatedStill = 0
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
-                storeSeen = SystemWallpaper.modified()
-                slotSelected = true
             }
+            storeSeen = SystemWallpaper.modified()
+            slotSelected = true
             lockReady = true
-            lockStatus = "Live on the lock screen, in place of “\(slot.name)”."
+            lockStatus = "Your video is live on the lock screen."
         } catch is CancellationError {
             progress = nil
         } catch {
@@ -593,7 +630,11 @@ final class AppModel: ObservableObject {
 
     func setOpenAtLogin(_ on: Bool) {
         do { if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() } }
-        catch { errorText = "Couldn't change the login setting: \(error.localizedDescription)" }
+        catch {
+            errorText = Bundle.main.bundlePath.hasPrefix("/Applications/")
+                ? "Couldn’t change the login setting: \(error.localizedDescription)"
+                : "Move WallX to your Applications folder, open it from there, then turn this on."
+        }
         openAtLogin = SMAppService.mainApp.status == .enabled
     }
 
@@ -730,7 +771,6 @@ final class AppModel: ObservableObject {
             for line in text.split(separator: "\n") { Task { @MainActor in AppModel.shared.readLogLine(String(line), at: at) } }
         }
         do { try p.run(); logWatcher = p } catch { logWatcher = nil }
-        if slotSelected == nil { readRecentSelection() }
     }
 
     private static let logTime: DateFormatter = { let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd HH:mm:ss.SSS"; f.locale = Locale(identifier: "en_US_POSIX"); return f }()
@@ -752,23 +792,7 @@ final class AppModel: ObservableObject {
             note("system slowing pts=\(String(format: "%.3f", v)) at=\(String(format: "%.3f", at.timeIntervalSince1970))")     // the true position about a second after unlock, to check the estimate
         } else if line.contains("Selected aerial ids did change"), let r = line.range(of: "-> ", options: .backwards), let id = slotID {
             let selected = line[r.upperBound...].uppercased().contains(id.uppercased())
-            if live, selected { slotWasSelected() } else if slotKey == nil { slotSelected = selected }
-        }
-    }
-
-    /// At launch, the last few hours of the log say which video wallpaper is selected now.
-    private func readRecentSelection() {
-        Task.detached(priority: .utility) {
-            let p = Process()
-            p.executableURL = URL(fileURLWithPath: "/usr/bin/log")
-            p.arguments = ["show", "--last", "6h", "--style", "compact", "--predicate",
-                           "process == \"WallpaperAerialsExtension\" AND subsystem == \"com.apple.wallpaper\" AND category == \"aerial-assets\" AND eventMessage CONTAINS \"Selected aerial ids did change\""]
-            let pipe = Pipe()
-            p.standardOutput = pipe; p.standardError = FileHandle.nullDevice
-            guard (try? p.run()) != nil else { return }
-            let data = pipe.fileHandleForReading.readDataToEndOfFile()
-            guard let last = String(data: data, encoding: .utf8)?.split(separator: "\n").last(where: { $0.contains("Selected aerial ids did change") }) else { return }
-            await MainActor.run { if AppModel.shared.slotSelected == nil { AppModel.shared.readLogLine(String(last), at: Date(), live: false) } }
+            if live, selected { slotWasSelected() }
         }
     }
 }

@@ -395,7 +395,7 @@ struct WallpaperPage: View {
             HStack(spacing: 10) {
                 if m.progress != nil { ProgressView().controlSize(.small) }
                 else { Image(systemName: ok ? "checkmark.circle.fill" : (m.lockReady ? "exclamationmark.triangle.fill" : "lock.circle")).font(.title3).foregroundStyle(ok ? .green : (m.lockReady ? .orange : .secondary)) }
-                Text(m.lockStatus).font(.body.weight(.medium)).lineLimit(2)
+                Text(m.lockReady && m.slotSelected == false ? "The lock screen video is paused." : m.lockStatus).font(.body.weight(.medium)).lineLimit(2)
                 Spacer()
                 if let p = m.progress { Text("\(Int(p * 100))%").font(.callout.monospacedDigit()).foregroundStyle(.secondary) }
             }
@@ -403,15 +403,16 @@ struct WallpaperPage: View {
                 ProgressView(value: p)
                 Text("Each video is converted once for the lock screen, then kept.").font(.caption).foregroundStyle(.secondary)
             }
-            if m.lockReady, m.slotSelected != true {
+            if m.lockReady, m.slotSelected == false {
                 HStack(alignment: .top) {
-                    Text(m.slotSelected == false
-                         ? "macOS is showing a different wallpaper, so the lock screen video is off. Choose “\(m.currentSlot?.name ?? "")” in Wallpaper Settings to bring it back."
-                         : "Choose “\(m.currentSlot?.name ?? "")” once in Wallpaper Settings; macOS then plays your video on the lock screen.")
-                        .font(.callout).foregroundStyle(m.slotSelected == false ? .primary : .secondary).fixedSize(horizontal: false, vertical: true)
+                    Text("Another wallpaper was chosen in System Settings, so macOS is showing that on the lock screen.")
+                        .font(.callout).fixedSize(horizontal: false, vertical: true)
                     Spacer()
-                    Button("Wallpaper Settings…") { m.openWallpaperSettings() }
+                    Button("Use My Video Again") { m.reselectSlot() }
                 }
+            } else if ok {
+                Text("In System Settings it appears as “\(m.currentSlot?.name ?? "")”. WallX plays your video in that wallpaper’s place, so leave it selected there.")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -541,6 +542,14 @@ struct SettingsPage: View {
                 SettingRow(title: "Open WallX at login", detail: "Keeps the desktop video and the lock screen in step after a restart.") {
                     Toggle("", isOn: Binding(get: { m.openAtLogin }, set: { m.setOpenAtLogin($0) })).toggleStyle(.switch).labelsHidden()
                 }
+                if let e = m.errorText {
+                    HStack(alignment: .top, spacing: 8) {
+                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                        Text(e).font(.callout).fixedSize(horizontal: false, vertical: true)
+                        Spacer()
+                        Button("Dismiss") { m.errorText = nil }.buttonStyle(.link)
+                    }
+                }
             }
             Card(title: "Desktop video") {
                 SettingRow(title: "Pause on battery", detail: "The desktop shows a still frame while the Mac is unplugged.") {
@@ -595,7 +604,7 @@ struct AboutPage: View {
     @ObservedObject var m = AppModel.shared
 
     var body: some View {
-        PageScaffold(title: "About", subtitle: "WallX 0.1 by Bapi Mondal · any video as a live wallpaper on your Mac.",
+        PageScaffold(title: "About", subtitle: "WallX 0.1 · Any video as a live wallpaper on your Mac.",
                      trailing: { Image(nsImage: NSApp.applicationIconImage).resizable().interpolation(.high).frame(width: 72, height: 72) }) {
             Card(title: "How it works") {
                 point("display", "On the desktop", "WallX plays your video in its own window behind your icons, with hardware decoding. It loops without a seam and pauses whenever you can't see it.")
