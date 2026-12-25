@@ -289,7 +289,8 @@ It sends nothing over the network.
 <br>
 
 - **Off:** use the Live wallpaper switch at the bottom of the sidebar, or in the menu bar. Apple's video goes back in its place, your Mac returns to the wallpaper it had before, the desktop video stops, and nothing keeps running. Your library is kept.
-- **Uninstall:** turn it off, switch off **Open WallX at login** in Settings, quit WallX from the menu bar, delete the app, and delete `~/Library/Application Support/WallX` (your library and the backup of Apple's video).
+- **Quit:** press <kbd>Command</kbd> <kbd>Q</kbd> with the WallX window open, or use **Quit WallX** in the menu bar icon or in Settings. With its window closed WallX lives only in the menu bar, so it is not in the Dock or the Force Quit list; opening the app again brings the window back.
+- **Uninstall:** in Settings, click **Uninstall…**. WallX puts your Mac back as it was, deletes its library and settings (`~/Library/Application Support/WallX`), and moves itself to the Bin.
 
 </details>
 

@@ -628,6 +628,36 @@ final class AppModel: ObservableObject {
         if let u = URL(string: "x-apple.systempreferences:com.apple.Wallpaper-Settings.extension") { NSWorkspace.shared.open(u) }
     }
 
+    /// Settings → Uninstall: puts the Mac back as it was, deletes WallX's own data, moves the app to the Bin and quits.
+    func uninstall() {
+        let a = NSAlert()
+        a.messageText = "Uninstall WallX?"
+        a.informativeText = "Your Mac goes back to the wallpaper it had before. WallX deletes its library and settings, moves itself to the Bin and quits. The videos you added from elsewhere are not touched."
+        a.addButton(withTitle: "Uninstall")
+        a.addButton(withTitle: "Cancel")
+        a.alertStyle = .warning
+        guard a.runModal() == .alertFirstButtonReturn else { return }
+        enabled = false                                   // Apple's video and the previous wallpaper go back
+        Task { @MainActor in
+            for _ in 0..<480 {                            // a conversion under way is allowed to finish first
+                try? await Task.sleep(nanoseconds: 250_000_000)
+                if !working { break }
+            }
+            try? await SMAppService.mainApp.unregister()
+            stop()
+            let fm = FileManager.default
+            try? fm.removeItem(at: Aerials.support)
+            if let id = Bundle.main.bundleIdentifier { d.removePersistentDomain(forName: id); d.synchronize() }
+            if (try? fm.trashItem(at: Bundle.main.bundleURL, resultingItemURL: nil)) == nil {
+                let b = NSAlert()
+                b.messageText = "WallX is switched off and its data is deleted"
+                b.informativeText = "To finish, drag WallX to the Bin."
+                b.runModal()
+            }
+            exit(0)
+        }
+    }
+
     func setOpenAtLogin(_ on: Bool) {
         do { if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() } }
         catch {

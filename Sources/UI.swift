@@ -589,9 +589,17 @@ struct SettingsPage: View {
                     }
                 }
             }
-            Card(title: "Turn off") {
-                SettingRow(title: "Go back to the Mac's own wallpaper", detail: "Stops the desktop video and puts Apple's video back in its place. Your library is kept.") {
+            Card(title: "Turn off, quit or uninstall") {
+                SettingRow(title: "Go back to the Mac's own wallpaper", detail: "Stops the desktop video and puts Apple's video and your previous wallpaper back. Your library is kept.") {
                     Button(m.enabled ? "Turn Live Wallpaper Off" : "Live Wallpaper Is Off") { m.enabled = false }.disabled(!m.enabled)
+                }
+                Divider()
+                SettingRow(title: "Quit WallX", detail: "Closes the app, also from the menu bar. The desktop video stops; the lock screen keeps your video. Open WallX again to bring it back.") {
+                    Button("Quit WallX") { NSApp.terminate(nil) }
+                }
+                Divider()
+                SettingRow(title: "Uninstall WallX", detail: "Puts your Mac back as it was, deletes your library and settings, and moves WallX to the Bin.") {
+                    Button("Uninstall…") { m.uninstall() }
                 }
             }
         }

@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
+        buildMainMenu()
         if !CommandLine.arguments.contains("--uninstall"), moveToApplicationsIfWanted() { return }
         AppModel.shared.start()
         // `kill` and logout send SIGTERM, which skips applicationWillTerminate; this lets the app clean up first.
@@ -86,6 +87,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         try? open.run()
         exit(0)
     }
+
+    /// With its window open WallX is an ordinary app: a WallX menu with Quit (Command-Q), and Close and Minimise.
+    private func buildMainMenu() {
+        let main = NSMenu()
+        let appItem = NSMenuItem()
+        main.addItem(appItem)
+        let app = NSMenu()
+        app.addItem(withTitle: "About WallX", action: #selector(showAbout), keyEquivalent: "").target = self
+        app.addItem(.separator())
+        app.addItem(withTitle: "Hide WallX", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        app.addItem(.separator())
+        app.addItem(withTitle: "Quit WallX", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appItem.submenu = app
+        let windowItem = NSMenuItem()
+        main.addItem(windowItem)
+        let win = NSMenu(title: "Window")
+        win.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        win.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        windowItem.submenu = win
+        NSApp.mainMenu = main
+        NSApp.windowsMenu = win
+    }
+
+    @objc func showAbout() { AppModel.shared.page = .about; showWindow() }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
